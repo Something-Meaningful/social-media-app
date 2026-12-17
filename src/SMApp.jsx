@@ -7,17 +7,27 @@ export default function SMApp() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const response = await fetch("https://jsonplaceholder.typicode.com/posts")
-        .then((response) => response.json())
-        .catch((error) => {
-          console.error("Error fetching data:", setDataError(error));
-        });
-      setsmData(response);
-      setisLoading(false);
+      try {
+        const response = await fetch(
+          "https://jsonplaceholder.typicode.com/posts",
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch posts");
+        }
+
+        const data = await response.json();
+        setsmData(data);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        setDataError(error.message);
+      } finally {
+        setisLoading(false);
+      }
     };
 
     fetchData();
-  }, [isLoading]);
+  }, []);
 
   console.log(smData);
 
